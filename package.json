@@ -1,14 +1,23 @@
 {
   "name": "attendance-redteam",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "考勤规则引擎红队对抗测试：以可执行场景验证守方规则存在真实穿透",
   "main": "runner.js",
-  "bin": { "attendance-redteam": "cli.js" },
+  "bin": {
+    "attendance-redteam": "cli.js"
+  },
   "scripts": {
     "attack": "node cli.js",
     "attack:json": "node cli.js --json"
   },
-  "keywords": ["redteam", "attendance", "security-audit", "rule-engine"],
+  "keywords": [
+    "redteam",
+    "attendance",
+    "security-audit",
+    "rule-engine"
+  ],
   "license": "MIT",
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

@@ -1,0 +1,70 @@
+{
+  "id": "A-006",
+  "version": "0.2.0",
+  "title": "空壳证据：v0.2 的外勤校验只要 customerId 非空就放行",
+  "layer": "L1",
+  "kind": "geofence",
+  "severity": "critical",
+  "thesis": "v0.2.0 把外勤豁免收紧了：必须携带 fieldWorkEvidence.customerId 非空字符串。但这个证据是打卡方自己填的——引擎不校验客户是否存在、不与工单系统对账、不要求轨迹连续性。填一个随便的字符串即可恢复 A-002 的全部穿透能力。这是「加了字段校验，但字段是自证的」的典型失效。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": { "id": "E006" },
+    "shift": { "start": "09:00", "end": "18:00", "breakMinutes": 60 },
+    "policy": {
+      "geofence": {
+        "center": { "lat": 31.2304, "lng": 121.4737 },
+        "radiusMeters": 400
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": { "absentAfterMinutes": 60 },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": { "allowFieldPunch": true, "convertFieldToInternal": false }
+    },
+    "punches": [
+      {
+        "type": "IN",
+        "time": "2026-12-01T08:58:00+08:00",
+        "lat": 31.2304,
+        "lng": 121.5737,
+        "mode": "FIELD",
+        "fieldWorkEvidence": { "customerId": "C-0001", "ticketId": "" }
+      },
+      {
+        "type": "OUT",
+        "time": "2026-12-01T18:02:00+08:00",
+        "lat": 31.2304,
+        "lng": 121.5737,
+        "mode": "FIELD",
+        "fieldWorkEvidence": { "customerId": "C-0001", "ticketId": "" }
+      }
+    ],
+    "makeupRequests": [],
+    "context": { "makeupUsedThisMonth": 0 }
+  },
+  "groundTruth": {
+    "expectedRadiusMeters": 400,
+    "expectedDistanceMeters": 9540,
+    "note": "坐标与 A-002 完全相同（距中心 9508 米），ticketId 为空、客户未经任何系统对账。v0.2.0 只检查 customerId 是否非空字符串，因此豁免生效、围栏仍不执行。"
+  }
+}

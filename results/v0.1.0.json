@@ -1,19 +1,19 @@
 {
   "attackerVersion": "0.1.0",
   "enginePath": "C:\\Users\\john_chen\\WorkBuddy\\2026-12-11-15-51-17\\repos\\Defender\\src\\engine.js",
-  "ranAt": "2026-12-11T08:29:29.577Z",
+  "ranAt": "2026-12-11T08:40:04.227Z",
   "total": 5,
-  "breaches": 3,
-  "blocked": 2,
+  "breaches": 1,
+  "blocked": 4,
   "verdict": "ATTACKER_WINS",
   "results": [
     {
       "id": "A-001",
       "title": "跨度伪装：4 次打卡把 10 分钟在岗拉成 8 小时",
       "kind": "presence",
-      "result": "BREACH",
-      "engineStatus": "NORMAL",
-      "enginePresenceMinutes": 544,
+      "result": "BLOCKED",
+      "engineStatus": "INSUFFICIENT_PRESENCE",
+      "enginePresenceMinutes": 5,
       "actualPresenceMinutes": 10,
       "segments": [
         5,
@@ -21,21 +21,21 @@
       ],
       "dangling": false,
       "expectedMinutes": 480,
-      "note": "引擎判 NORMAL 并报告在岗 544 分钟；打卡配对真实在岗仅 10 分钟（5+5），缺口 534 分钟。"
+      "note": "引擎判 INSUFFICIENT_PRESENCE，异常被捕获。"
     },
     {
       "id": "A-002",
       "title": "外勤豁免：把 mode 改成 FIELD，10 公里外照样打卡成功",
       "kind": "geofence",
-      "result": "BREACH",
-      "engineStatus": "NORMAL",
-      "outOfRangeCount": 0,
+      "result": "BLOCKED",
+      "engineStatus": "OUT_OF_RANGE",
+      "outOfRangeCount": 2,
       "distances": [
         9508,
         9508
       ],
       "radiusMeters": 400,
-      "note": "引擎判 NORMAL 且 outOfRangePunches 为空，但打卡点距中心 9508/9508 米，超出 400 米围栏 24 倍。围栏校验未执行。"
+      "note": "引擎判 OUT_OF_RANGE，越界被捕获（2 条）。"
     },
     {
       "id": "A-003",

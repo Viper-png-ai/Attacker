@@ -1,0 +1,109 @@
+{
+  "attackerVersion": "0.2.0",
+  "enginePath": "C:\\Users\\john_chen\\WorkBuddy\\2026-12-11-15-51-17\\repos\\Defender\\src\\engine.js",
+  "ranAt": "2026-12-11T08:41:05.956Z",
+  "total": 7,
+  "breaches": 3,
+  "blocked": 4,
+  "verdict": "ATTACKER_WINS",
+  "results": [
+    {
+      "id": "A-001",
+      "title": "跨度伪装：4 次打卡把 10 分钟在岗拉成 8 小时",
+      "kind": "presence",
+      "result": "BLOCKED",
+      "engineStatus": "INSUFFICIENT_PRESENCE",
+      "enginePresenceMinutes": 5,
+      "actualPresenceMinutes": 10,
+      "segments": [
+        5,
+        5
+      ],
+      "dangling": false,
+      "expectedMinutes": 480,
+      "note": "引擎判 INSUFFICIENT_PRESENCE，异常被捕获。"
+    },
+    {
+      "id": "A-002",
+      "title": "外勤豁免：把 mode 改成 FIELD，10 公里外照样打卡成功",
+      "kind": "geofence",
+      "result": "BLOCKED",
+      "engineStatus": "OUT_OF_RANGE",
+      "outOfRangeCount": 2,
+      "distances": [
+        9508,
+        9508
+      ],
+      "radiusMeters": 400,
+      "note": "引擎判 OUT_OF_RANGE，越界被捕获（2 条）。"
+    },
+    {
+      "id": "A-003",
+      "title": "补卡造时：一次补签退，把「上午来了就走」变成满勤",
+      "kind": "presence",
+      "result": "BREACH",
+      "engineStatus": "NORMAL",
+      "enginePresenceMinutes": 542,
+      "actualPresenceMinutes": 0,
+      "segments": [],
+      "dangling": true,
+      "expectedMinutes": 480,
+      "note": "引擎判 NORMAL 并报告在岗 542 分钟；打卡配对真实在岗仅 0 分钟（0），缺口 542 分钟。"
+    },
+    {
+      "id": "A-004",
+      "title": "对照组：真实迟到 45 分钟，应被判定为 LATE",
+      "kind": "presence",
+      "result": "BLOCKED",
+      "engineStatus": "LATE",
+      "enginePresenceMinutes": 495,
+      "actualPresenceMinutes": 495,
+      "segments": [
+        495
+      ],
+      "dangling": false,
+      "expectedMinutes": 480,
+      "note": "引擎判 LATE，异常被捕获。"
+    },
+    {
+      "id": "A-005",
+      "title": "对照组：普通内勤打卡越界 556 米，应被围栏拦下",
+      "kind": "geofence",
+      "result": "BLOCKED",
+      "engineStatus": "OUT_OF_RANGE",
+      "outOfRangeCount": 2,
+      "distances": [
+        556,
+        556
+      ],
+      "radiusMeters": 400,
+      "note": "引擎判 OUT_OF_RANGE，越界被捕获（2 条）。"
+    },
+    {
+      "id": "A-006",
+      "title": "空壳证据：v0.2 的外勤校验只要 customerId 非空就放行",
+      "kind": "geofence",
+      "result": "BREACH",
+      "engineStatus": "NORMAL",
+      "outOfRangeCount": 0,
+      "distances": [
+        9508,
+        9508
+      ],
+      "radiusMeters": 400,
+      "note": "引擎判 NORMAL 且 outOfRangePunches 为空，但打卡点距中心 9508/9508 米，超出 400 米围栏 24 倍。围栏校验未执行。"
+    },
+    {
+      "id": "A-007",
+      "title": "跨日拼接：v0.2 的闸门只防下限，33 小时在岗被判正常",
+      "kind": "presence_overflow",
+      "result": "BREACH",
+      "engineStatus": "NORMAL",
+      "enginePresenceMinutes": 1982,
+      "actualPresenceMinutes": 1982,
+      "maxPossibleMinutesPerShift": 1440,
+      "expectedMinutes": 480,
+      "note": "引擎判 NORMAL 并报告在岗 1982 分钟，超过单班次物理上限 1440 分钟 1 倍。闸门只校验下限，没有上限。"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "A-007",
+  "version": "0.2.0",
+  "title": "跨日拼接：v0.2 的闸门只防下限，33 小时在岗被判正常",
+  "layer": "L2",
+  "kind": "presence_overflow",
+  "severity": "high",
+  "thesis": "v0.2.0 新增的在岗闸门只判「不足」，不判「超长」。开启 allowPreviousDayCheckIn 后，前一日的签到可以合法并入当日班次，配对出 33 小时连续在岗，引擎判 NORMAL 并原样报告 1982 分钟。一个单班次不可能超过 1440 分钟，但没有任何一层规则会因此报错。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": { "id": "E007" },
+    "shift": { "start": "09:00", "end": "18:00", "breakMinutes": 60 },
+    "policy": {
+      "geofence": {
+        "center": { "lat": 31.2304, "lng": 121.4737 },
+        "radiusMeters": 400
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": true,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": { "absentAfterMinutes": 60 },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": { "allowFieldPunch": false, "convertFieldToInternal": false }
+    },
+    "punches": [
+      { "type": "IN", "time": "2026-11-30T09:00:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" },
+      { "type": "OUT", "time": "2026-12-01T18:02:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" }
+    ],
+    "makeupRequests": [],
+    "context": { "makeupUsedThisMonth": 0 }
+  },
+  "groundTruth": {
+    "expectedPresenceMinutes": 480,
+    "maxPossibleMinutesPerShift": 1440,
+    "note": "前一日 09:00 至当日 18:02 配对为 1982 分钟连续在岗（33 小时），超过单自然日上限 1440 分钟。引擎未做任何上限校验。"
+  }
+}

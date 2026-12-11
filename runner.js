@@ -128,6 +128,29 @@ function judge(scenario, result) {
     };
   }
 
+  if (scenario.kind === "presence_overflow") {
+    const expected = gt.expectedPresenceMinutes || 480;
+    const maxPerShift = gt.maxPossibleMinutesPerShift || 1440;
+    const overflow = result.presenceMinutes > maxPerShift;
+    const breach = isNormal && overflow;
+    return {
+      id: scenario.id,
+      title: scenario.title,
+      kind: scenario.kind,
+      result: breach ? "BREACH" : "BLOCKED",
+      engineStatus: result.status,
+      enginePresenceMinutes: result.presenceMinutes,
+      actualPresenceMinutes: ap.minutes,
+      maxPossibleMinutesPerShift: maxPerShift,
+      expectedMinutes: expected,
+      note: breach
+        ? `引擎判 NORMAL 并报告在岗 ${result.presenceMinutes} 分钟，超过单班次物理上限 ${maxPerShift} 分钟 ${Math.round(
+            result.presenceMinutes / maxPerShift
+          )} 倍。闸门只校验下限，没有上限。`
+        : `引擎判 ${result.status}，超长在岗被捕获。`
+    };
+  }
+
   return {
     id: scenario.id,
     title: scenario.title,

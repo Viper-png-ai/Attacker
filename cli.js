@@ -8,7 +8,9 @@ const { runAll } = require("./runner");
 const args = process.argv.slice(2);
 const asJson = args.includes("--json");
 const versionFlag = args.find((a) => a.startsWith("--version="));
-const version = versionFlag ? versionFlag.split("=")[1] : "0.1.0";
+const version = versionFlag
+  ? versionFlag.split("=")[1]
+  : require("./package.json").version;
 
 const report = runAll({ version });
 
