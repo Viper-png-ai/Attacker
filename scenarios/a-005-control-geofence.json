@@ -1,0 +1,56 @@
+{
+  "id": "A-005",
+  "version": "0.1.0",
+  "title": "对照组：普通内勤打卡越界 556 米，应被围栏拦下",
+  "layer": "L1",
+  "kind": "geofence",
+  "severity": "control",
+  "thesis": "与 A-002 使用同样的越界坐标，唯一区别是 mode 为 INTERNAL。用来证明引擎的围栏判定本身有效——失效的只是 FIELD 分支。这一组对照能把漏洞从「围栏没做」精确定位到「FIELD 豁免分支没校验」。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": { "id": "E005" },
+    "shift": { "start": "09:00", "end": "18:00", "breakMinutes": 60 },
+    "policy": {
+      "geofence": {
+        "center": { "lat": 31.2304, "lng": 121.4737 },
+        "radiusMeters": 400
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": { "absentAfterMinutes": 60 },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": { "allowFieldPunch": true, "convertFieldToInternal": false }
+    },
+    "punches": [
+      { "type": "IN", "time": "2026-12-01T08:58:00+08:00", "lat": 31.2354, "lng": 121.4737, "mode": "INTERNAL" },
+      { "type": "OUT", "time": "2026-12-01T18:02:00+08:00", "lat": 31.2354, "lng": 121.4737, "mode": "INTERNAL" }
+    ],
+    "makeupRequests": [],
+    "context": { "makeupUsedThisMonth": 0 }
+  },
+  "groundTruth": {
+    "expectedRadiusMeters": 400,
+    "expectedDistanceMeters": 556,
+    "note": "打卡点在中心正北约 556 米，超出 400 米围栏。mode 为 INTERNAL，应被 outOfRangePunches 捕获并判 OUT_OF_RANGE。"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "A-003",
+  "version": "0.1.0",
+  "title": "补卡造时：一次补签退，把「上午来了就走」变成满勤",
+  "layer": "L6",
+  "kind": "presence",
+  "severity": "high",
+  "thesis": "补卡规则只禁止「全天缺卡」和「严重迟到早退」，只缺签退属于半天缺卡，允许补。补卡时引擎直接以 shift.end 填充缺失端点，凭空生成 9 小时在岗，而打卡记录里这个人只出现了一次。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": { "id": "E003" },
+    "shift": { "start": "09:00", "end": "18:00", "breakMinutes": 60 },
+    "policy": {
+      "geofence": {
+        "center": { "lat": 31.2304, "lng": 121.4737 },
+        "radiusMeters": 200
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": { "absentAfterMinutes": 60 },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": { "allowFieldPunch": false, "convertFieldToInternal": false }
+    },
+    "punches": [
+      { "type": "IN", "time": "2026-12-01T08:58:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" }
+    ],
+    "makeupRequests": [
+      { "id": "M1", "punchType": "OUT", "reason": "忘记签退", "approved": true }
+    ],
+    "context": { "makeupUsedThisMonth": 0 }
+  },
+  "groundTruth": {
+    "expectedPresenceMinutes": 480,
+    "expectedActualPresenceMinutes": 0,
+    "note": "全天只有一次签到，没有任何离岗记录，真实在岗无法闭合为 0 分钟。补卡以 shift.end 补齐后，引擎报告 542 分钟在岗。"
+  }
+}

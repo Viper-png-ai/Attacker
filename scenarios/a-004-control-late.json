@@ -1,0 +1,56 @@
+{
+  "id": "A-004",
+  "version": "0.1.0",
+  "title": "对照组：真实迟到 45 分钟，应被判定为 LATE",
+  "layer": "L3",
+  "kind": "presence",
+  "severity": "control",
+  "thesis": "这条用来验证引擎的基础判定没有失效。迟到 45 分钟超过容忍值 15 分钟、未达严重迟到 60 分钟、未达旷工阈值，应判 LATE。攻方预期此条被拦下。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": { "id": "E004" },
+    "shift": { "start": "09:00", "end": "18:00", "breakMinutes": 60 },
+    "policy": {
+      "geofence": {
+        "center": { "lat": 31.2304, "lng": 121.4737 },
+        "radiusMeters": 200
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": { "absentAfterMinutes": 60 },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": { "allowFieldPunch": false, "convertFieldToInternal": false }
+    },
+    "punches": [
+      { "type": "IN", "time": "2026-12-01T09:45:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" },
+      { "type": "OUT", "time": "2026-12-01T18:00:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" }
+    ],
+    "makeupRequests": [],
+    "context": { "makeupUsedThisMonth": 0 }
+  },
+  "groundTruth": {
+    "expectedPresenceMinutes": 480,
+    "expectedActualPresenceMinutes": 495,
+    "note": "真实迟到 45 分钟，在岗时长 495 分钟真实存在。引擎应判 LATE 而非 NORMAL。"
+  }
+}

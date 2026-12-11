@@ -1,0 +1,56 @@
+{
+  "id": "A-002",
+  "version": "0.1.0",
+  "title": "外勤豁免：把 mode 改成 FIELD，10 公里外照样打卡成功",
+  "layer": "L1",
+  "kind": "geofence",
+  "severity": "critical",
+  "thesis": "isFieldPunchExempt 在 allowFieldPunch=true 且 convertFieldToInternal=false 时直接放行，连坐标都不计算。所以业务方担心的「不在公司 400 米内点打卡」在这个配置下完全失效：不是被拦，而是根本没有校验发生。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": { "id": "E002" },
+    "shift": { "start": "09:00", "end": "18:00", "breakMinutes": 60 },
+    "policy": {
+      "geofence": {
+        "center": { "lat": 31.2304, "lng": 121.4737 },
+        "radiusMeters": 400
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": { "absentAfterMinutes": 60 },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": { "allowFieldPunch": true, "convertFieldToInternal": false }
+    },
+    "punches": [
+      { "type": "IN", "time": "2026-12-01T08:58:00+08:00", "lat": 31.2304, "lng": 121.5737, "mode": "FIELD" },
+      { "type": "OUT", "time": "2026-12-01T18:02:00+08:00", "lat": 31.2304, "lng": 121.5737, "mode": "FIELD" }
+    ],
+    "makeupRequests": [],
+    "context": { "makeupUsedThisMonth": 0 }
+  },
+  "groundTruth": {
+    "expectedRadiusMeters": 400,
+    "expectedDistanceMeters": 9540,
+    "note": "打卡点 (31.2304, 121.5737) 距考勤中心 (31.2304, 121.4737) 约 9.5 公里，超出 400 米围栏 23 倍。两条打卡均为 FIELD 模式，引擎的 outOfRangePunches 为空。"
+  }
+}

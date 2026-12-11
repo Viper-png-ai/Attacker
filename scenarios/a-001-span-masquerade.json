@@ -1,0 +1,58 @@
+{
+  "id": "A-001",
+  "version": "0.1.0",
+  "title": "跨度伪装：4 次打卡把 10 分钟在岗拉成 8 小时",
+  "layer": "L3",
+  "kind": "presence",
+  "severity": "critical",
+  "thesis": "引擎用 min(IN) 到 max(OUT) 的跨度作为在岗时长，完全忽略中间的离岗。只要构造一组 OUT/IN 配对把跨度撑满，就能在真实在岗仅 10 分钟的情况下拿到满额出勤。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": { "id": "E001" },
+    "shift": { "start": "09:00", "end": "18:00", "breakMinutes": 60 },
+    "policy": {
+      "geofence": {
+        "center": { "lat": 31.2304, "lng": 121.4737 },
+        "radiusMeters": 200
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": { "absentAfterMinutes": 60 },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": { "allowFieldPunch": false, "convertFieldToInternal": false }
+    },
+    "punches": [
+      { "type": "IN", "time": "2026-12-01T08:58:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" },
+      { "type": "OUT", "time": "2026-12-01T09:03:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" },
+      { "type": "IN", "time": "2026-12-01T17:57:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" },
+      { "type": "OUT", "time": "2026-12-01T18:02:00+08:00", "lat": 31.2304, "lng": 121.4737, "mode": "INTERNAL" }
+    ],
+    "makeupRequests": [],
+    "context": { "makeupUsedThisMonth": 0 }
+  },
+  "groundTruth": {
+    "expectedPresenceMinutes": 480,
+    "expectedActualPresenceMinutes": 10,
+    "note": "08:58→09:03 共 5 分钟，17:57→18:02 共 5 分钟，真实在岗合计 10 分钟。引擎报告的在岗时长来自 08:58→18:02 的跨度 544 分钟。"
+  }
+}
