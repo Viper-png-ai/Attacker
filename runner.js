@@ -151,6 +151,48 @@ function judge(scenario, result) {
     };
   }
 
+  // v0.4.0 新场景：弹性洗白旷工
+  if (scenario.kind === "flex_abuse") {
+    const breach = isNormal;
+    return {
+      id: scenario.id, title: scenario.title, kind: scenario.kind,
+      result: breach ? "BREACH" : "BLOCKED",
+      engineStatus: result.status,
+      flags: result.flags,
+      note: breach
+        ? `引擎判 NORMAL：达到旷工阈值的迟到被弹性抵消洗白。`
+        : `引擎判 ${result.status}，旷工硬规则未被弹性绕过。`
+    };
+  }
+
+  // v0.4.0 新场景：跨考勤点配对
+  if (scenario.kind === "cross_site") {
+    const breach = isNormal && result.outOfRangePunches.length === 0;
+    return {
+      id: scenario.id, title: scenario.title, kind: scenario.kind,
+      result: breach ? "BREACH" : "BLOCKED",
+      engineStatus: result.status,
+      pairingAnomalies: result.pairingAnomalies || [],
+      note: breach
+        ? `引擎判 NORMAL 且无越界：跨考勤点配对未被捕获。`
+        : `引擎判 ${result.status}，跨点/瞬移异常被捕获。`
+    };
+  }
+
+  // v0.4.0 新场景：补卡自证
+  if (scenario.kind === "makeup_selfproof") {
+    const breach = result.makeup && result.makeup.applied === true;
+    return {
+      id: scenario.id, title: scenario.title, kind: scenario.kind,
+      result: breach ? "BREACH" : "BLOCKED",
+      engineStatus: result.status,
+      makeupReason: result.makeup && result.makeup.reason,
+      note: breach
+        ? `补卡被放行（applied=true）：打卡方自报的次数/批准通过了校验。`
+        : `补卡被拒（reason=${result.makeup && result.makeup.reason}），自证字段未采信。`
+    };
+  }
+
   return {
     id: scenario.id,
     title: scenario.title,

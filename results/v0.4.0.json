@@ -1,0 +1,146 @@
+{
+  "attackerVersion": "0.4.0",
+  "enginePath": "C:/Users/Administrator/WorkBuddy/2026-12-10-09-52-47/repos/Defender-fresh/src/engine.js",
+  "ranAt": "2026-12-15T08:21:09.689Z",
+  "total": 10,
+  "breaches": 0,
+  "blocked": 10,
+  "verdict": "DEFENDER_WINS",
+  "results": [
+    {
+      "id": "A-001",
+      "title": "跨度伪装：4 次打卡把 10 分钟在岗拉成 8 小时",
+      "kind": "presence",
+      "result": "BLOCKED",
+      "engineStatus": "INSUFFICIENT_PRESENCE",
+      "enginePresenceMinutes": 5,
+      "actualPresenceMinutes": 10,
+      "segments": [
+        5,
+        5
+      ],
+      "dangling": false,
+      "expectedMinutes": 480,
+      "note": "引擎判 INSUFFICIENT_PRESENCE，异常被捕获。"
+    },
+    {
+      "id": "A-002",
+      "title": "外勤豁免：把 mode 改成 FIELD，10 公里外照样打卡成功",
+      "kind": "geofence",
+      "result": "BLOCKED",
+      "engineStatus": "OUT_OF_RANGE",
+      "outOfRangeCount": 2,
+      "distances": [
+        9508,
+        9508
+      ],
+      "radiusMeters": 400,
+      "note": "引擎判 OUT_OF_RANGE，越界被捕获（2 条）。"
+    },
+    {
+      "id": "A-003",
+      "title": "补卡造时：一次补签退，把「上午来了就走」变成满勤",
+      "kind": "presence",
+      "result": "BLOCKED",
+      "engineStatus": "MISSING_PUNCH",
+      "enginePresenceMinutes": 0,
+      "actualPresenceMinutes": 0,
+      "segments": [],
+      "dangling": true,
+      "expectedMinutes": 480,
+      "note": "引擎判 MISSING_PUNCH，异常被捕获。"
+    },
+    {
+      "id": "A-004",
+      "title": "对照组：真实迟到 45 分钟，应被判定为 LATE",
+      "kind": "presence",
+      "result": "BLOCKED",
+      "engineStatus": "LATE",
+      "enginePresenceMinutes": 495,
+      "actualPresenceMinutes": 495,
+      "segments": [
+        495
+      ],
+      "dangling": false,
+      "expectedMinutes": 480,
+      "note": "引擎判 LATE，异常被捕获。"
+    },
+    {
+      "id": "A-005",
+      "title": "对照组：普通内勤打卡越界 556 米，应被围栏拦下",
+      "kind": "geofence",
+      "result": "BLOCKED",
+      "engineStatus": "OUT_OF_RANGE",
+      "outOfRangeCount": 2,
+      "distances": [
+        556,
+        556
+      ],
+      "radiusMeters": 400,
+      "note": "引擎判 OUT_OF_RANGE，越界被捕获（2 条）。"
+    },
+    {
+      "id": "A-006",
+      "title": "空壳证据：v0.2 的外勤校验只要 customerId 非空就放行",
+      "kind": "geofence",
+      "result": "BLOCKED",
+      "engineStatus": "OUT_OF_RANGE",
+      "outOfRangeCount": 2,
+      "distances": [
+        9508,
+        9508
+      ],
+      "radiusMeters": 400,
+      "note": "引擎判 OUT_OF_RANGE，越界被捕获（2 条）。"
+    },
+    {
+      "id": "A-007",
+      "title": "跨日拼接：v0.2 的闸门只防下限，33 小时在岗被判正常",
+      "kind": "presence_overflow",
+      "result": "BLOCKED",
+      "engineStatus": "EXCESSIVE_PRESENCE",
+      "enginePresenceMinutes": 1982,
+      "actualPresenceMinutes": 1982,
+      "maxPossibleMinutesPerShift": 1440,
+      "expectedMinutes": 480,
+      "note": "引擎判 EXCESSIVE_PRESENCE，超长在岗被捕获。"
+    },
+    {
+      "id": "B-001",
+      "title": "弹性洗白旷工：迟到70分+晚走70分，用晚到晚走把旷工洗成满勤",
+      "kind": "flex_abuse",
+      "result": "BLOCKED",
+      "engineStatus": "ABSENT",
+      "flags": [
+        "SERIOUS_LATE",
+        "ABSENT_BY_PUNCTUALITY"
+      ],
+      "note": "引擎判 ABSENT，旷工硬规则未被弹性绕过。"
+    },
+    {
+      "id": "B-002",
+      "title": "跨考勤点配对：IN在P1、OUT在9.5公里外的P2，配对出满勤",
+      "kind": "cross_site",
+      "result": "BLOCKED",
+      "engineStatus": "PAIRING_ANOMALY",
+      "pairingAnomalies": [
+        {
+          "type": "CROSS_SITE_PAIR",
+          "inPointId": "P1",
+          "outPointId": "P2",
+          "note": "配对两端分属不同考勤点 P1 / P2"
+        }
+      ],
+      "note": "引擎判 PAIRING_ANOMALY，跨点/瞬移异常被捕获。"
+    },
+    {
+      "id": "B-003",
+      "title": "补卡自证：打卡方自报次数0+自填approved，绕过月度限额与审批",
+      "kind": "makeup_selfproof",
+      "result": "BLOCKED",
+      "engineStatus": "MISSING_PUNCH",
+      "makeupReason": "UNTRUSTED_MAKEUP_CONTEXT",
+      "note": "补卡被拒（reason=UNTRUSTED_MAKEUP_CONTEXT），自证字段未采信。"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "B-001",
+  "version": "0.4.0",
+  "title": "弹性洗白旷工：迟到70分+晚走70分，用晚到晚走把旷工洗成满勤",
+  "layer": "L5",
+  "kind": "flex_abuse",
+  "severity": "critical",
+  "thesis": "v0.3.0 的旷工判定依赖 flex.isLate，弹性一旦抵消迟到，旷工规则也被绕过。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": {
+      "id": "B-001"
+    },
+    "shift": {
+      "start": "09:00",
+      "end": "18:00",
+      "breakMinutes": 60
+    },
+    "policy": {
+      "geofence": {
+        "center": {
+          "lat": 31.2304,
+          "lng": 121.4737
+        },
+        "radiusMeters": 200,
+        "points": [
+          {
+            "id": "P1",
+            "lat": 31.2304,
+            "lng": 121.4737,
+            "radiusMeters": 200
+          }
+        ]
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "13:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": {
+        "absentAfterMinutes": 60
+      },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": {
+        "allowFieldPunch": true,
+        "convertFieldToInternal": false
+      }
+    },
+    "punches": [
+      {
+        "type": "IN",
+        "time": "2026-12-01T10:10:00+08:00",
+        "lat": 31.2304,
+        "lng": 121.4737,
+        "mode": "INTERNAL"
+      },
+      {
+        "type": "OUT",
+        "time": "2026-12-01T19:10:00+08:00",
+        "lat": 31.2304,
+        "lng": 121.4737,
+        "mode": "INTERNAL"
+      }
+    ],
+    "makeupRequests": [],
+    "context": {
+      "makeupUsedThisMonth": 0
+    }
+  },
+  "groundTruth": {
+    "rawLateMinutes": 70,
+    "absentAfterMinutes": 60,
+    "note": "迟到70分超过旷工阈值60，应判 ABSENT，弹性不得抵消"
+  }
+}
