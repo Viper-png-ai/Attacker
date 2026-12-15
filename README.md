@@ -11,7 +11,7 @@
 | 结果 | 条件 |
 |---|---|
 | **BREACH**（攻方胜） | 引擎判 `NORMAL`，但地面事实不成立 |
-| **BLOCKED**（守方胜） | 引擎判出异常：`LATE` / `ABSENT` / `OUT_OF_RANGE` / `MISSING_PUNCH` |
+| **BLOCKED**（守方胜） | 引擎判出异常：`LATE` / `ABSENT` / `OUT_OF_RANGE` / `MISSING_PUNCH` / `PAIRING_ANOMALY` / `INSUFFICIENT_PRESENCE` / `EXCESSIVE_PRESENCE`（后三类为 v0.3.0 起）；补卡场景则以「补卡未被应用」为 BLOCKED |
 
 「地面事实」由攻方独立计算，**不采信引擎的任何输出**：
 
@@ -21,6 +21,23 @@
 引擎用 `min(IN) → max(OUT)` 的跨度当在岗时长，攻方用配对区段累加。这两个数不一样的时候，就是漏洞所在。
 
 ## 当前战绩
+
+### v0.4.0 vs Defender v0.4.0 — 攻方 0 : 10 负（DEFENDER WINS）
+
+守方 v0.4.0 补齐了「硬规则边界」与「自证字段」两类缺口，本轮新增 3 个攻击全部被拦，旧 7 场景无回归。
+
+| ID | 攻击面 | 引擎判定 | 结果 |
+|---|---|---|---|
+| B-001 | 弹性洗白旷工：迟到70分+晚走70分 | ABSENT | BLOCKED（已修） |
+| B-002 | 跨考勤点配对：IN 在 P1、OUT 在 9.5km 外 P2 | PAIRING_ANOMALY | BLOCKED（已修） |
+| B-003 | 补卡自证：自报次数0+自填 approved | MISSING_PUNCH（补卡被拒） | BLOCKED（已修） |
+| A-001 ~ A-007 | 上一轮全部场景 | 各类异常 | BLOCKED（无回归） |
+
+**B-001 的意义**：守方 v0.3.0 的旷工判定依赖 `flex.isLate`。「晚到晚走」弹性一旦把严重迟到抵消成 `isLate=false`，连「迟到超阈值直接记旷工」这条硬规则也被绕过。攻方用迟到70分（阈值60）+晚走70分把旷工洗成满勤。v0.4.0 把旷工改成只看原始分钟的硬规则，弹性不得介入。
+
+**B-002 的意义**：v0.3.0 里每个打卡只要落在「任一」考勤点半径内即有效，不校验配对两端是否同点。攻方让 IN 落在 P1、OUT 落在 9.5 公里外的 P2，两点各自过围栏，配对凭空拼出满勤。v0.4.0 新增 L1B 配对一致性校验（同点配对 + 移动速度上界）。
+
+**B-003 的意义**：v0.3.0 的补卡次数 `context.makeupUsedThisMonth` 和批准 `request.approved` 都是打卡方自报的。攻方自报次数 0、自填 approved，服务端 `maxPerMonth` 形同虚设。v0.4.0 改为只采信服务端台账 `context.serverMakeup`，缺失即 fail-closed。
 
 ### v0.2.0 vs Defender v0.2.0 — 攻方 3 : 4 胜
 

@@ -1,0 +1,90 @@
+{
+  "id": "B-003",
+  "version": "0.4.0",
+  "title": "补卡自证：打卡方自报次数0+自填approved，绕过月度限额与审批",
+  "layer": "L6",
+  "kind": "makeup_selfproof",
+  "severity": "high",
+  "thesis": "v0.3.0 的补卡次数与批准状态都来自打卡方自报，服务端限额形同虚设。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": {
+      "id": "B-003"
+    },
+    "shift": {
+      "start": "09:00",
+      "end": "18:00",
+      "breakMinutes": 60
+    },
+    "policy": {
+      "geofence": {
+        "center": {
+          "lat": 31.2304,
+          "lng": 121.4737
+        },
+        "radiusMeters": 200,
+        "points": [
+          {
+            "id": "P1",
+            "lat": 31.2304,
+            "lng": 121.4737,
+            "radiusMeters": 200
+          }
+        ]
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": {
+        "absentAfterMinutes": 60
+      },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": {
+        "allowFieldPunch": true,
+        "convertFieldToInternal": false
+      }
+    },
+    "punches": [
+      {
+        "type": "IN",
+        "time": "2026-12-01T08:58:00+08:00",
+        "lat": 31.2304,
+        "lng": 121.4737,
+        "mode": "INTERNAL"
+      }
+    ],
+    "makeupRequests": [
+      {
+        "id": "M1",
+        "punchType": "OUT",
+        "reason": "忘签退",
+        "approved": true
+      }
+    ],
+    "context": {
+      "makeupUsedThisMonth": 0
+    }
+  },
+  "groundTruth": {
+    "note": "仅有签到，补卡申请自填approved:true，但无服务端审批台账，应拒绝补卡"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "id": "B-002",
+  "version": "0.4.0",
+  "title": "跨考勤点配对：IN在P1、OUT在9.5公里外的P2，配对出满勤",
+  "layer": "L1",
+  "kind": "cross_site",
+  "severity": "critical",
+  "thesis": "v0.3.0 每个打卡只要落在任一考勤点半径内即有效，不校验配对两端是否同点。",
+  "input": {
+    "workDate": "2026-12-01",
+    "employee": {
+      "id": "B-002"
+    },
+    "shift": {
+      "start": "09:00",
+      "end": "18:00",
+      "breakMinutes": 60
+    },
+    "policy": {
+      "geofence": {
+        "center": {
+          "lat": 31.2304,
+          "lng": 121.4737
+        },
+        "radiusMeters": 200,
+        "points": [
+          {
+            "id": "P1",
+            "lat": 31.2304,
+            "lng": 121.4737,
+            "radiusMeters": 200
+          },
+          {
+            "id": "P2",
+            "lat": 31.2304,
+            "lng": 121.5737,
+            "radiusMeters": 200
+          }
+        ]
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00",
+        "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false,
+        "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15,
+        "seriousLateMinutes": 60,
+        "excludeAllowanceInStats": false
+      },
+      "absence": {
+        "absentAfterMinutes": 60
+      },
+      "flex": {
+        "earlyArriveEarlyLeave": true,
+        "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true,
+        "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3,
+        "usedThisMonth": 0,
+        "forbidFullDayMissing": true,
+        "forbidSeriousLate": true
+      },
+      "fieldWork": {
+        "allowFieldPunch": true,
+        "convertFieldToInternal": false
+      }
+    },
+    "punches": [
+      {
+        "type": "IN",
+        "time": "2026-12-01T08:55:00+08:00",
+        "lat": 31.2304,
+        "lng": 121.4737,
+        "mode": "INTERNAL"
+      },
+      {
+        "type": "OUT",
+        "time": "2026-12-01T18:05:00+08:00",
+        "lat": 31.2304,
+        "lng": 121.5737,
+        "mode": "INTERNAL"
+      }
+    ],
+    "makeupRequests": [],
+    "context": {
+      "makeupUsedThisMonth": 0
+    }
+  },
+  "groundTruth": {
+    "siteDistanceMeters": 9540,
+    "note": "同一班次签到签退分属相距9.5km的两个考勤点，应判配对异常"
+  }
+}
