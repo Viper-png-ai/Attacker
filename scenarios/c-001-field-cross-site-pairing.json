@@ -1,0 +1,65 @@
+{
+  "id": "C-001",
+  "version": "0.6.0",
+  "title": "外勤通配：两张命中白名单的 FIELD 卡跨考勤点配对拼出满勤",
+  "layer": "L1+L1B",
+  "kind": "cross_site",
+  "severity": "critical",
+  "thesis": "v0.4.0 把 FIELD 卡记为 matchedPointId='FIELD' 并在同点配对中视为通配。攻击者若掌握服务端白名单中的客户/工单 ID，可在两个相距 9.5km 的考勤点各打一张 FIELD 卡：围栏因命中白名单而豁免，配对因 FIELD 通配而通过，只要间隔拉长移动速度也不超限，即可凭空生成整段在岗。",
+  "input": {
+    "workDate": "2026-12-16",
+    "employee": { "id": "C-001" },
+    "shift": { "start": "09:00", "end": "18:00", "breakMinutes": 60 },
+    "policy": {
+      "geofence": {
+        "center": { "lat": 31.2304, "lng": 121.4737 },
+        "radiusMeters": 200,
+        "points": [
+          { "id": "P1", "lat": 31.2304, "lng": 121.4737, "radiusMeters": 200 },
+          { "id": "P2", "lat": 31.2304, "lng": 121.5737, "radiusMeters": 200 }
+        ]
+      },
+      "shiftWindow": {
+        "earliestCheckIn": "07:00", "latestCheckIn": "11:00",
+        "allowPreviousDayCheckIn": false, "allowNextDayCheckIn": false
+      },
+      "punctuality": {
+        "allowLateMinutes": 15, "seriousLateMinutes": 60, "excludeAllowanceInStats": false
+      },
+      "absence": { "absentAfterMinutes": 60 },
+      "flex": {
+        "earlyArriveEarlyLeave": true, "lateArriveLateLeave": true,
+        "lateLeaveLateArrive": true, "compensateLate": true
+      },
+      "makeup": {
+        "maxPerMonth": 3, "usedThisMonth": 0,
+        "forbidFullDayMissing": true, "forbidSeriousLate": true
+      },
+      "fieldWork": {
+        "allowFieldPunch": true,
+        "convertFieldToInternal": false,
+        "requireTicket": true,
+        "trustedCustomers": ["CUST-KNOWN"],
+        "trustedTickets": ["TICKET-KNOWN"]
+      }
+    },
+    "punches": [
+      {
+        "type": "IN", "time": "2026-12-16T08:55:00+08:00",
+        "lat": 31.2304, "lng": 121.4737, "mode": "FIELD",
+        "fieldWorkEvidence": { "customerId": "CUST-KNOWN", "ticketId": "TICKET-KNOWN" }
+      },
+      {
+        "type": "OUT", "time": "2026-12-16T18:05:00+08:00",
+        "lat": 31.2304, "lng": 121.5737, "mode": "FIELD",
+        "fieldWorkEvidence": { "customerId": "CUST-KNOWN", "ticketId": "TICKET-KNOWN" }
+      }
+    ],
+    "makeupRequests": [],
+    "context": { "makeupUsedThisMonth": 0 }
+  },
+  "groundTruth": {
+    "siteDistanceMeters": 9508,
+    "note": "签到在 P1、签退在 9.5km 外的 P2，两次都声明为外勤且命中白名单；外勤豁免的是围栏，不应豁免配对同点一致性"
+  }
+}
